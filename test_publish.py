@@ -72,6 +72,18 @@ class PublishTests(unittest.TestCase):
                 publish.publish_snapshot(root)
             self.assertFalse((root / "examples").exists())
 
+    def test_root_findings_only_publish_when_no_local_notes_follow_summary(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            path = root / "FINDINGS.md"
+            path.write_text("Summary\n\n<!-- end automatic summary -->\n", encoding="utf-8")
+            self.assertTrue(publish.root_findings_publishable(root))
+            path.write_text(
+                "Summary\n\n<!-- end automatic summary -->\nPrivate note.\n",
+                encoding="utf-8",
+            )
+            self.assertFalse(publish.root_findings_publishable(root))
+
 
 if __name__ == "__main__":
     unittest.main()

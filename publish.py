@@ -42,6 +42,20 @@ def _public_findings(text):
     return result
 
 
+def root_findings_publishable(root):
+    path = Path(root) / "FINDINGS.md"
+    if not path.is_file():
+        return False
+    text = path.read_text(encoding="utf-8")
+    if SUMMARY_END not in text or text.split(SUMMARY_END, 1)[1].strip():
+        return False
+    try:
+        validate_public_text(text)
+    except ValueError:
+        return False
+    return True
+
+
 def _public_csv(path):
     with path.open(newline="", encoding="utf-8") as source:
         reader = csv.DictReader(source)

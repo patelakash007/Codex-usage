@@ -21,7 +21,7 @@ For a shortcut, run `mkdir -p ~/.local/bin` and `ln -s "$PWD/codex-watch" ~/.loc
 
 - **refresh** reads local logs and requests account usage. It sends no model prompts. Use **refresh --offline** for saved meters or add **--no-log** to preview without recording a check.
 - **demo** builds a [fictional local preview](examples/fictional-report.html) without a login.
-- **publish** tests the project and copies the current report plus approved aggregate history files into `examples/`, then commits only those samples and pushes `main`. It does not refresh account data or run a model prompt. Review the public snapshot before publishing; use `codex-watch refresh` first if you want a newer report.
+- **publish** tests the project, updates the public dashboard and copies approved aggregate history files into `examples/`, then commits only those public files and pushes `main`. It publishes the root findings summary only when no local notes follow its automatic-summary marker. It does not refresh account data or run a model prompt. Review the public snapshot before publishing; use `codex-watch refresh` first if you want a newer report.
 
 Read [Data sources](DATA_SOURCES.md) for how the numbers work. The optional [retests](RETESTS.md) use quota and run separately.
 
