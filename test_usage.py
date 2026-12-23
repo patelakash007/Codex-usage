@@ -61,6 +61,16 @@ class Checks(unittest.TestCase):
         c.update_days({k:c.agg([]) for k in d},'b')
         self.assertEqual(c.load_csv('daily_history.csv')[0]['total'],'1100')
 
+    def test_daily_history_reprices_when_rate_changes(self):
+        day='1970-01-01'
+        original=c.agg([self.sample()])
+        c.update_days({day:original},'old-rate')
+        repriced=dict(original, cost=9.0)
+        c.update_days({day:repriced},'new-rate')
+        row=c.load_csv('daily_history.csv')[0]
+        self.assertEqual(row['rate'],'new-rate')
+        self.assertEqual(float(row['cost']),9.0)
+
     def test_meter(self):
         a=c.quota(dict(primary=dict(usedPercent=2,windowDurationMins=300,resetsAt=100)))
         self.assertIn('98%',c.meter(a,'short',0))

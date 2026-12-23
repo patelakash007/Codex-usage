@@ -59,6 +59,8 @@ class PublishTests(unittest.TestCase):
             "<p>turn_id=raw-thread</p>",
             "<p>support@example.com</p>",
             "<p>Bearer abcdefghijklmnopqrstuvwxyz123456</p>",
+            "<p>Manual bill period 2026-12-01 to 2027-01-01: paid USD 20.00</p>",
+            "<p>About 2.0× ₹20 at ₹85/USD</p>",
         ):
             with self.subTest(text=text), self.assertRaises(ValueError):
                 publish.validate_public_text(text)

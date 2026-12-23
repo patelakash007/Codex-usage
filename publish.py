@@ -20,6 +20,12 @@ _PRIVATE_TEXT = (
     re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b"),
     re.compile(r"\b(?:thread|turn|session|conversation)[_-]?id\b", re.I),
 )
+_PRIVATE_PAYMENT = (
+    re.compile(r"\bmanual bill period\b", re.I),
+    re.compile(r"\bpaid\s+(?:USD|INR)\s*[0-9]", re.I),
+    re.compile(r"₹\s*[0-9]"),
+    re.compile(r"\btotal paid\b", re.I),
+)
 
 
 def validate_public_text(text):
@@ -28,6 +34,9 @@ def validate_public_text(text):
     for pattern in _PRIVATE_TEXT:
         if pattern.search(text):
             raise ValueError("Public output contains a credential, email, or raw ID.")
+    for pattern in _PRIVATE_PAYMENT:
+        if pattern.search(text):
+            raise ValueError("Public output contains private payment information.")
     if "PRIVATE_USER_TEXT" in text or "PRIVATE_TOOL_ARGUMENTS" in text:
         raise ValueError("Public output contains a private-content marker.")
 

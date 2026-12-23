@@ -405,7 +405,8 @@ def update_days(days,rate):
     for day,s in days.items():
         a=saved.get(day)
         if a and (int(a['calls'])>s['calls'] or int(a['total'])>s['total']):continue
-        if a and int(a['total'])==s['total'] and int(a['calls'])==s['calls']:continue
+        if (a and int(a['total'])==s['total'] and int(a['calls'])==s['calls']
+                and str(a.get('rate',''))==str(rate)):continue
         if a:
             save(ROOT/'archive'/'days'/day/(str(time.time_ns())+'.json'),json.dumps(a,indent=2))
         saved[day]=dict(day=day,rate=rate,**s)
