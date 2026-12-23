@@ -5,6 +5,7 @@
 !/README.md
 !/DATA_SOURCES.md
 !/RETESTS.md
+!/index.html
 !/*.py
 !/codex-watch
 !/rates.json
@@ -17,3 +18,7 @@
 !/examples/
 /examples/*
 !/examples/report.html
+!/examples/FINDINGS.md
+!/examples/history.csv
+!/examples/daily_history.csv
+!/examples/plan_history.csv

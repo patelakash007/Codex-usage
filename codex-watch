@@ -32,24 +32,33 @@ case "${1:-status}" in
       sed '/^## Usage by period/,$d' "$root/FINDINGS.md"
     fi
     echo "Update with codex-watch refresh · View charts with codex-watch open" ;;
-  demo|publish)
+  demo)
     if [ "$#" != 1 ]; then
-      echo "demo and publish accept no flags. Only fictional data may be shared." >&2
+      echo "demo accepts no flags." >&2
+      exit 2
+    fi
+    exec python3 -B "$root/demo.py" ;;
+  publish)
+    if [ "$#" != 1 ]; then
+      echo "publish accepts no flags." >&2
       exit 2
     fi
     cd "$root"
-    if [ "$1" = publish ]; then
-      [ "$(git branch --show-current)" = main ] || { echo 'Publish requires main.' >&2; exit 1; }
-      python3 -B -m unittest -v
+    [ "$(git branch --show-current)" = main ] || { echo 'Publish requires main.' >&2; exit 1; }
+    python3 -B -m unittest -v
+    python3 -B "$root/publish.py"
+    files="examples/report.html examples/FINDINGS.md examples/history.csv examples/daily_history.csv examples/plan_history.csv"
+    # shellcheck disable=SC2086
+    git add -- $files
+    # shellcheck disable=SC2086
+    if git diff --cached --quiet -- $files; then
+      echo "Public samples are already up to date."
+      exit 0
     fi
-    python3 -B demo.py
-    if [ "$1" = publish ]; then
-      git add -- examples/report.html
-      if ! git diff --cached --quiet -- examples/report.html; then
-        git commit --only -m "Refresh fictional dashboard example" -- examples/report.html
-      fi
-      git push origin main
-    fi ;;
+    # shellcheck disable=SC2086
+    git commit --only -m "Refresh public dashboard snapshot" -- $files
+    git push origin main
+    echo "Published aggregate dashboard samples to GitHub Pages." ;;
   help|--help|-h) echo "codex-watch [status | refresh [--offline] [--no-log] | open | demo | publish]" ;;
   *) echo "Use codex-watch --help." >&2; exit 2 ;;
 esac

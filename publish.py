@@ -1,0 +1,103 @@
+"""Prepare public aggregate examples without copying local records or notes."""
+import csv
+import io
+import re
+from pathlib import Path
+
+
+SUMMARY_END = "<!-- end automatic summary -->"
+PUBLIC_CSVS = ("history.csv", "daily_history.csv", "plan_history.csv")
+PRIVATE_COLUMNS = {
+    "scope", "workspace", "workspace_id", "workspace_fingerprint",
+    "thread_id", "turn_id", "session_id", "conversation_id",
+    "account_id", "user_id", "email", "cid", "raw_id", "item_id",
+    "request_id", "interaction_id", "root_thread", "root_thread_id", "id",
+    "root_turn_id",
+}
+_PRIVATE_TEXT = (
+    re.compile(r"\b(?:sk-(?:proj-)?[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{20,})\b"),
+    re.compile(r"\bBearer\s+[A-Za-z0-9._-]{20,}\b", re.I),
+    re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b"),
+    re.compile(r"\b(?:thread|turn|session|conversation)[_-]?id\b", re.I),
+)
+
+
+def validate_public_text(text):
+    if 'name="private-report"' in text.lower():
+        raise ValueError("A private report cannot be published.")
+    for pattern in _PRIVATE_TEXT:
+        if pattern.search(text):
+            raise ValueError("Public output contains a credential, email, or raw ID.")
+    if "PRIVATE_USER_TEXT" in text or "PRIVATE_TOOL_ARGUMENTS" in text:
+        raise ValueError("Public output contains a private-content marker.")
+
+
+def _public_findings(text):
+    if SUMMARY_END not in text:
+        raise ValueError("FINDINGS.md is missing its automatic-summary boundary.")
+    text = text.split(SUMMARY_END, 1)[0].rstrip()
+    text = text.replace("[Guide](README.md)", "[Guide](../README.md)")
+    result = f"{text}\n\n{SUMMARY_END}\n"
+    validate_public_text(result)
+    return result
+
+
+def _public_csv(path):
+    with path.open(newline="", encoding="utf-8") as source:
+        reader = csv.DictReader(source)
+        if not reader.fieldnames:
+            raise ValueError(f"{path.name} has no CSV header.")
+        fields = [
+            name for name in reader.fieldnames
+            if name.lower() not in PRIVATE_COLUMNS
+            and (not name.lower().endswith("_id") or name.lower() == "rate_id")
+        ]
+        if not fields:
+            raise ValueError(f"{path.name} has no public columns.")
+        output = io.StringIO(newline="")
+        writer = csv.DictWriter(output, fieldnames=fields, lineterminator="\n")
+        writer.writeheader()
+        for row in reader:
+            writer.writerow({name: row.get(name, "") for name in fields})
+    result = output.getvalue()
+    validate_public_text(result)
+    return result
+
+
+def build_snapshot(root):
+    root = Path(root)
+    report_path = root / "report.html"
+    findings_path = root / "FINDINGS.md"
+    if not report_path.is_file() or not findings_path.is_file():
+        raise FileNotFoundError("Run codex-watch refresh before publishing a snapshot.")
+
+    report = report_path.read_text(encoding="utf-8")
+    validate_public_text(report)
+    findings = _public_findings(findings_path.read_text(encoding="utf-8"))
+    files = {
+        "examples/report.html": report,
+        "examples/FINDINGS.md": findings,
+    }
+    for name in PUBLIC_CSVS:
+        source = root / name
+        if not source.is_file():
+            raise FileNotFoundError(f"Missing aggregate source file: {name}")
+        files[f"examples/{name}"] = _public_csv(source)
+    return files
+
+
+def publish_snapshot(root):
+    root = Path(root)
+    files = build_snapshot(root)
+    for relative, content in files.items():
+        destination = root / relative
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        temporary = destination.with_name(destination.name + ".tmp")
+        temporary.write_text(content, encoding="utf-8")
+        temporary.replace(destination)
+    return tuple(files)
+
+
+if __name__ == "__main__":
+    for path in publish_snapshot(Path(__file__).resolve().parent):
+        print(f"Prepared {path}")

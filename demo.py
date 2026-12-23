@@ -49,4 +49,4 @@ def example():
 if __name__=='__main__':
     os.environ['TZ']='UTC'
     time.tzset()
-    usage.save(usage.ROOT/'examples'/'report.html', example())
+    usage.save(usage.ROOT/'examples'/'fictional-report.html', example())

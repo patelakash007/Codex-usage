@@ -2,6 +2,12 @@
 
 A phone-friendly dashboard for Codex CLI. Check remaining quota, see where tokens went, and compare speed, caching and estimated API value over time. Runs manually with Python 3.11+ and a signed-in Codex CLI. The HTML works offline without JavaScript.
 
+## Live dashboard and public samples
+
+The live GitHub Pages site is [Codex-usage](https://patelakash007.github.io/Codex-usage/). Open the [current dashboard](https://patelakash007.github.io/Codex-usage/report.html), or browse the public snapshot files in [`examples/`](examples/): the report, automatic findings summary, local history, daily totals, and account quota history.
+
+Public samples contain aggregate usage and account-window data. They do not include prompts, replies, tool arguments, raw IDs, emails, credentials, raw session logs, account JSON, billing files, archives, or personal notes.
+
 ## Start in Termux
 
 From the project directory, run these commands.
@@ -14,8 +20,8 @@ From the project directory, run these commands.
 For a shortcut, run `mkdir -p ~/.local/bin` and `ln -s "$PWD/codex-watch" ~/.local/bin/codex-watch` with that directory on your PATH. Use `codex-watch status` for the last saved reading.
 
 - **refresh** reads local logs and requests account usage. It sends no model prompts. Use **refresh --offline** for saved meters or add **--no-log** to preview without recording a check.
-- **demo** builds [a fictional example](examples/report.html) without a login. Download and open the HTML in a browser.
-- **publish** tests the project, rebuilds the fictional example, commits only that file if changed and pushes main. Check pending commits before pushing. Keep your real report local.
+- **demo** builds a [fictional local preview](examples/fictional-report.html) without a login.
+- **publish** tests the project and copies the current report plus approved aggregate history files into `examples/`, then commits only those samples and pushes `main`. It does not refresh account data or run a model prompt. Review the public snapshot before publishing; use `codex-watch refresh` first if you want a newer report.
 
 Read [Data sources](DATA_SOURCES.md) for how the numbers work. The optional [retests](RETESTS.md) use quota and run separately.
 
