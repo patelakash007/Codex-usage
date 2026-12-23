@@ -245,6 +245,22 @@ class Checks(unittest.TestCase):
         self.assertEqual(html.count('<section '),7)
         self.assertEqual((self.home/'FINDINGS.md').read_text().split('## Usage by period')[0].count('\n- '),5)
 
+    def test_account_switch_archives_derived_history_before_clearing_it(self):
+        import check_usage as usage
+        old = dict(scope='old', plan={'asof': 1, 'periods': []},
+                   usage={'days': {'2026-12-23': 1}})
+        (self.home/'account_history.json').write_text(json.dumps(old))
+        for name in ('plan_history.csv', 'plan_breakdown.csv',
+                     'quota_ratios.csv', 'account_daily.csv'):
+            (self.home/name).write_text('private,aggregate\nold,row\n')
+        with patch.object(usage, 'ROOT', self.home):
+            usage.save_account({'scope': 'new'}, {'scope': 'new'})
+        self.assertEqual((self.home/'plan_history.csv').read_text(),
+                         'private,aggregate\n')
+        archived = list((self.home/'archive/accounts').glob('*-plan_history.csv'))
+        self.assertEqual(len(archived), 1)
+        self.assertEqual(archived[0].read_text(), 'private,aggregate\nold,row\n')
+
     def test_high_current_use_overrides_history(self):
         self.assertIn('Little room',c.usage_outlook({},'plus',{'short':97}))
         self.assertIn('No complete',c.usage_outlook({},'plus',{}))

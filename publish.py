@@ -7,12 +7,25 @@ from pathlib import Path
 
 SUMMARY_END = "<!-- end automatic summary -->"
 PUBLIC_CSVS = ("history.csv", "daily_history.csv", "plan_history.csv")
-PRIVATE_COLUMNS = {
-    "scope", "workspace", "workspace_id", "workspace_fingerprint",
-    "thread_id", "turn_id", "session_id", "conversation_id",
-    "account_id", "user_id", "email", "cid", "raw_id", "item_id",
-    "request_id", "interaction_id", "root_thread", "root_thread_id", "id",
-    "root_turn_id",
+PUBLIC_COLUMNS = {
+    "history.csv": {
+        "timestamp", "trigger", "version", "plan_as_of", "rate_id", "live", "measured",
+        "quality", "sessions", "models", "catalog", "plan", "short", "short_reset",
+        "short_min", "week", "week_reset", "week_min", "reset_credits", "fresh_in",
+        "cache_read", "out", "thinking", "visible", "total", "cost", "cost_uncached",
+        "cost_fresh", "cost_cache", "cost_thinking", "cost_visible", "calls",
+        "cache_saved", "cache_hit_pct", "thinking_pct", "unpriced", "alerts",
+    },
+    "daily_history.csv": {
+        "day", "rate", "fresh_in", "cache_read", "out", "thinking", "visible", "total",
+        "cost", "cost_uncached", "cost_fresh", "cost_cache", "cost_thinking",
+        "cost_visible", "calls", "cache_saved", "cache_hit_pct", "thinking_pct",
+        "unpriced",
+    },
+    "plan_history.csv": {
+        "window", "plan", "start", "end", "as_of", "start_utc", "end_utc", "as_of_utc",
+        "status", "used_pct", "accounting_complete",
+    },
 }
 _PRIVATE_TEXT = (
     re.compile(r"\b(?:sk-(?:proj-)?[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{20,})\b"),
@@ -70,11 +83,10 @@ def _public_csv(path):
         reader = csv.DictReader(source)
         if not reader.fieldnames:
             raise ValueError(f"{path.name} has no CSV header.")
-        fields = [
-            name for name in reader.fieldnames
-            if name.lower() not in PRIVATE_COLUMNS
-            and (not name.lower().endswith("_id") or name.lower() == "rate_id")
-        ]
+        if len(set(reader.fieldnames)) != len(reader.fieldnames):
+            raise ValueError(f"{path.name} has duplicate CSV columns.")
+        allowed = PUBLIC_COLUMNS.get(path.name, set())
+        fields = [name for name in reader.fieldnames if name in allowed]
         if not fields:
             raise ValueError(f"{path.name} has no public columns.")
         output = io.StringIO(newline="")

@@ -15,8 +15,8 @@ class PublishTests(unittest.TestCase):
             encoding="utf-8",
         )
         (root / "history.csv").write_text(
-            "timestamp,scope,thread_id,rate_id,calls\n"
-            "2026-12-23,workspace-secret,raw-thread,public-rate,7\n",
+            "timestamp,scope,thread_id,notes,rate_id,calls\n"
+            "2026-12-23,workspace-secret,raw-thread,private note,public-rate,7\n",
             encoding="utf-8",
         )
         (root / "daily_history.csv").write_text(

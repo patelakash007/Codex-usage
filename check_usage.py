@@ -1049,7 +1049,14 @@ def save_account(data, fresh):
     path = ROOT/'account_history.json'
     old = read_account_cache()
     if old and old.get('scope') != data['scope']:
-        save(ROOT/'archive'/'accounts'/f"{time.time_ns()}.json",json.dumps(old))
+        archive_id = str(time.time_ns())
+        archive_dir = ROOT/'archive'/'accounts'
+        save(archive_dir/f"{archive_id}.json",json.dumps(old))
+        for name in ('plan_history.csv', 'plan_breakdown.csv',
+                     'quota_ratios.csv', 'account_daily.csv'):
+            source = ROOT/name
+            if source.exists():
+                save(archive_dir/f"{archive_id}-{name}",source.read_text())
     if fresh.get('plan'):
         text = json.dumps(fresh['plan'], sort_keys=True)
         key = hashlib.sha256(text.encode()).hexdigest()[:16]
