@@ -1,0 +1,19 @@
+# Only ship source, documentation and deliberately synthetic fixtures.
+/*
+!/.gitignore
+!/AGENTS.md
+!/README.md
+!/DATA_SOURCES.md
+!/RETESTS.md
+!/*.py
+!/codex-watch
+!/rates.json
+!/style.css
+!/mascot.svg
+!/fixtures/
+/fixtures/*
+!/fixtures/rollout-0.174.jsonl
+!/fixtures/rollout-0.179.jsonl
+!/examples/
+/examples/*
+!/examples/report.html

@@ -1,0 +1,81 @@
+{
+  "checked": "2026-12-13",
+  "source": "https://developers.openai.com/api/docs/pricing/",
+  "basis": "Standard USD per million fresh input, cached input, output. Long input tiers apply per request where listed.",
+  "models": {
+    "gpt-6.3-astra": [
+      8,
+      0.4,
+      40
+    ],
+    "gpt-6.2-astra": [
+      8,
+      0.4,
+      40
+    ],
+    "gpt-6-astra": [
+      10,
+      1,
+      50
+    ],
+    "gpt-6.2-sol": [
+      2,
+      0.1,
+      10
+    ],
+    "gpt-6.1-sol": [
+      2,
+      0.1,
+      10
+    ],
+    "gpt-6.1-terra": [
+      1,
+      0.05,
+      5
+    ],
+    "gpt-6-sol": [
+      2,
+      0.2,
+      10
+    ],
+    "gpt-6-luna": [
+      0.1,
+      0.01,
+      0.5
+    ],
+    "gpt-5.6-luna": [
+      0.2,
+      0.02,
+      1.2
+    ]
+  },
+  "long_source": "https://developers.openai.com/api/docs/models/gpt-6.1-sol",
+  "long_threshold": 272000,
+  "long_models": {
+    "gpt-6.1-sol": [
+      4,
+      0.2,
+      15
+    ],
+    "gpt-6.3-astra": [
+      16,
+      0.8,
+      60
+    ],
+    "gpt-6.2-sol": [
+      4,
+      0.2,
+      15
+    ],
+    "gpt-6.1-terra": [
+      2,
+      0.1,
+      7.5
+    ],
+    "gpt-6-luna": [
+      0.2,
+      0.02,
+      0.75
+    ]
+  }
+}

@@ -1,0 +1,55 @@
+#!/usr/bin/env sh
+set -eu
+script="$0"
+while [ -L "$script" ]; do
+  link="$(readlink "$script")"
+  case "$link" in
+    /*) script="$link" ;;
+    *) script="$(dirname "$script")/$link" ;;
+  esac
+done
+root="$(CDPATH= cd -- "$(dirname -- "$script")" && pwd)"
+case "${1:-status}" in
+  refresh) shift; exec python3 -B "$root/check_usage.py" "$@" ;;
+  open)
+    file="$root/report.html"
+    if [ ! -s "$file" ]; then
+      echo "Run codex-watch refresh first." >&2
+      exit 1
+    fi
+    if command -v termux-open >/dev/null 2>&1; then
+      exec termux-open --view --content-type text/html "$file"
+    elif command -v open >/dev/null 2>&1; then
+      exec open "$file"
+    elif command -v xdg-open >/dev/null 2>&1; then
+      exec xdg-open "$file"
+    else
+      echo "$file"
+    fi ;;
+  status)
+    echo "Codex · Manual only"
+    if [ -f "$root/FINDINGS.md" ]; then
+      sed '/^## Usage by period/,$d' "$root/FINDINGS.md"
+    fi
+    echo "Update with codex-watch refresh · View charts with codex-watch open" ;;
+  demo|publish)
+    if [ "$#" != 1 ]; then
+      echo "demo and publish accept no flags. Only fictional data may be shared." >&2
+      exit 2
+    fi
+    cd "$root"
+    if [ "$1" = publish ]; then
+      [ "$(git branch --show-current)" = main ] || { echo 'Publish requires main.' >&2; exit 1; }
+      python3 -B -m unittest -v
+    fi
+    python3 -B demo.py
+    if [ "$1" = publish ]; then
+      git add -- examples/report.html
+      if ! git diff --cached --quiet -- examples/report.html; then
+        git commit --only -m "Refresh fictional dashboard example" -- examples/report.html
+      fi
+      git push origin main
+    fi ;;
+  help|--help|-h) echo "codex-watch [status | refresh [--offline] [--no-log] | open | demo | publish]" ;;
+  *) echo "Use codex-watch --help." >&2; exit 2 ;;
+esac
