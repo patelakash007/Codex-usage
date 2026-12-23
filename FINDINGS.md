@@ -1,28 +1,29 @@
-# Codex · Plus · Checked 2026-12-23 19:24:11 local
-- 5h 100% left · reset 2026-12-23 22:56 · Weekly 18% left · reset 2026-12-27 19:53
-- Your busiest recorded periods came close to the limit.
-- No previous reading to compare yet.
-- 3,205 AI requests · 96.1% input reused · $118.68 API price (priced events only)
-- At the recent pace, 30 days of logged use would cost about $212.90 at standard usage rates · based on 16.7 days · 7 requests have no reference price
+# Codex · Plus · Checked 2026-12-23 23:50:58 local
+- 5h 93% left · reset 2026-12-24 03:56 · Weekly 16% left · reset 2026-12-27 19:53
+- The 5-hour reset time changed. Starting a fresh comparison.
+- Since 19:24 · 22,998,168 new phone tokens in 368 events · about $0.54 at API prices.
+- 3,573 AI requests · 95.9% input reused · $119.22 API price (priced events only)
+- At the recent pace, 30 days of logged use would cost about $211.53 at standard usage rates · based on 16.9 days · 7 requests have no reference price
 
 ## Usage by period
-Updated 2026-12-23 19:24:13 local · CLI 0.179.0 · 175 sessions · 3,205 events
+Updated 2026-12-23 23:51:01 local · CLI 0.179.0 · 205 sessions · 3,573 events
 
 * API estimates exclude 7 unpriced events · codex-auto-review, gpt-reserve. All tokens are counted.
-6 fork inherited history skipped at explicit boundary
+17 fork inherited history skipped at explicit boundary
 
 | Period | Events | Fresh | Cached | Thinking | Other output | Tokens | Cache | API value |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Last 5 hours | 0 | 0 | 0 | 0 | 0 | 0 | 0.0% | $0.00 |
-| Last 7 days | 1,901 | 6,862,004 | 196,502,441 | 506,553 | 584,491 | 204,455,489 | 96.6% | $66.08 * |
-| Last 30 days | 3,205 | 12,124,580 | 300,416,945 | 824,900 | 1,141,559 | 314,507,984 | 96.1% | $118.68 * |
-| All retained | 3,205 | 12,124,580 | 300,416,945 | 824,900 | 1,141,559 | 314,507,984 | 96.1% | $118.68 * |
+| Last 5 hours | 368 | 1,737,021 | 20,945,487 | 227,647 | 88,013 | 22,998,168 | 92.3% | $0.54 |
+| Last 7 days | 2,269 | 8,599,025 | 217,447,928 | 734,200 | 672,504 | 227,453,657 | 96.2% | $66.62 * |
+| Last 30 days | 3,573 | 13,861,601 | 321,362,432 | 1,052,547 | 1,229,572 | 337,506,152 | 95.9% | $119.22 * |
+| All retained | 3,573 | 13,861,601 | 321,362,432 | 1,052,547 | 1,229,572 | 337,506,152 | 95.9% | $119.22 * |
 | Busiest 5 hours | 427 | 1,366,266 | 41,916,117 | 27,195 | 153,027 | 43,462,605 | 96.8% | $27.21 * |
 | Busiest 7 days | 2,213 | 8,198,508 | 228,116,374 | 594,536 | 679,714 | 237,589,132 | 96.5% | $85.65 * |
 
 ## What changed
+- Since 2026-12-23 19:24, cache covered 92.3% of new input. Thinking made up 72.1% of new output.
 - Weekly API-value comparison is unavailable because one window contains unpriced calls.
-- Output was 0.62% of priced tokens and 21.1% of estimated value.
+- Output was 0.67% of priced tokens and 21.1% of estimated value.
 
 ## How far does one allowance go?
 Estimated full allowances at your recorded average call sizes, by model and effort. Calls are model response steps, not user messages.
@@ -30,11 +31,11 @@ Estimated full allowances at your recorded average call sizes, by model and effo
 | Model and effort | Calls / 5h | Calls / week | Calls left now | Typical messages left |
 |---|---:|---:|---:|---:|
 | gpt-6.3-astra · medium | 238 | — | — | — |
-| gpt-6-luna · xhigh | 181 | — | — | — |
+| gpt-6-luna · xhigh | 186 | — | — | — |
+| gpt-6-luna · max | 164 | — | — | — |
 | gpt-6.3-astra · high | 196 | — | — | — |
-| gpt-6-luna · max | 160 | — | — | — |
+| gpt-6-luna · high | 341 | — | — | — |
 | gpt-6.1-sol · high | 239 | — | — | — |
-| gpt-6-luna · high | 317 | — | — | — |
 | gpt-6.2-sol · high | 327 | — | — | — |
 | gpt-6.1-terra · high | 486 | — | — | — |
 | gpt-6.2-sol · medium | 320 | — | — | — |
@@ -55,7 +56,7 @@ Estimated full allowances at your recorded average call sizes, by model and effo
 Models share one allowance. Estimates pair phone API value with account model shares in matching periods. Account shares combine effort levels and may include other devices. Different tasks can require different call counts.
 
 ## Does my usual workload fit?
-Busiest recorded volume: 713 calls in five hours; 2,224 in seven days.
+Busiest recorded volume: 713 calls in five hours; 2,269 in seven days.
 
 | Model and effort | Peak 5h volume | Peak 7d volume | Estimated fit |
 |---|---:|---:|---|
@@ -89,14 +90,14 @@ Highest share of each allowance used by each model, across all effort levels. Nu
 | unknown | 0.45% (3) | — |
 
 ## Value and cache
-Without caching, the priced work would cost about $1,363.15 instead of $118.68. That saves an estimated $1,244.46 at API prices (11.49× as much work per dollar).
+Without caching, the priced work would cost about $1,365.57 instead of $119.22. That saves an estimated $1,246.35 at API prices (11.45× as much work per dollar).
 API value estimates what the priced tokens would cost at reference rates. Your bill and quota can differ.
 
-- Uncached input · 12,124,580 tokens ($27.56)
-- Cached input · 300,416,945 tokens ($66.07)
-- Reasoning · 824,900 tokens ($2.49)
-- Other output · 1,141,559 tokens ($22.56)
-- Thinking · 41.9% of 1,966,459 output tokens
+- Uncached input · 13,861,601 tokens ($27.73)
+- Cached input · 321,362,432 tokens ($66.28)
+- Reasoning · 1,052,547 tokens ($2.61)
+- Other output · 1,229,572 tokens ($22.60)
+- Thinking · 46.1% of 2,282,119 output tokens
 
 ## Account history
 Extra quota resets available · 0
@@ -107,16 +108,16 @@ Extra quota resets available · 0
 - The weekly allowance rose before the expected reset on 2026-12-12 14:13. This could be an early reset or an adjustment.
 - The weekly allowance rose before the expected reset on 2026-12-16 00:58. This could be an early reset or an adjustment.
 - The weekly allowance rose before the expected reset on 2026-12-20 19:53. This could be an early reset or an adjustment.
-- 574,828,670 lifetime account tokens. Phone totals can overlap.
+- 616,342,698 lifetime account tokens. Phone totals can overlap.
 
 ## Sources on this phone
 
 | Name | Events | Tokens | Cache | Thinking | API value |
 |---|---:|---:|---:|---:|---:|
-| Termux Remote Control | 2985 | 299,441,139 | 97.0% | 720,078 | $111.31 |
+| Termux Remote Control | 3244 | 316,530,851 | 96.7% | 933,586 | $111.73 |
 | Scripted CLI | 86 | 4,907,949 | 46.3% | 46,099 | $7.18 * |
-| Subagent / review | 127 | 10,059,725 | 94.8% | 58,142 | $0.19 * |
-| Terminal | 7 | 99,171 | 90.1% | 581 | $0.00 |
+| Subagent / review | 217 | 15,424,629 | 93.6% | 69,836 | $0.30 * |
+| Terminal | 26 | 642,723 | 88.4% | 3,026 | $0.02 |
 
 ## Model and effort
 
@@ -125,10 +126,10 @@ Extra quota resets available · 0
 | codex-auto-review · low | 3 | 74,888 | 23.7% | 164 | — |
 | gpt-5.6-luna · medium | 3 | 239,458 | 68.5% | 623 | $0.03 |
 | gpt-6-astra · medium | 4 | 88,279 | 64.0% | 609 | $0.57 |
-| gpt-6-luna · high | 231 | 8,861,862 | 88.2% | 41,592 | $0.23 |
-| gpt-6-luna · max | 383 | 28,764,573 | 90.6% | 336,634 | $0.75 |
+| gpt-6-luna · high | 317 | 11,622,184 | 88.5% | 48,957 | $0.29 |
+| gpt-6-luna · max | 620 | 47,485,488 | 91.5% | 537,225 | $1.19 |
 | gpt-6-luna · medium | 19 | 455,472 | 80.5% | 255 | $0.02 |
-| gpt-6-luna · xhigh | 656 | 70,919,324 | 97.1% | 311,706 | $1.14 |
+| gpt-6-luna · xhigh | 701 | 72,436,255 | 97.0% | 331,397 | $1.18 |
 | gpt-6-sol · medium | 4 | 182,872 | 35.0% | 2,208 | $0.33 |
 | gpt-6.1-sol · high | 295 | 39,123,833 | 96.7% | 57,919 | $9.30 |
 | gpt-6.1-sol · medium | 4 | 185,506 | 36.9% | 1,174 | $0.33 |
