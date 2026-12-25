@@ -1,7 +1,6 @@
 """Conservative live allowance forecasts from comparable account readings."""
 from datetime import datetime
 import math
-import statistics
 
 DAY = 86400
 
@@ -38,10 +37,13 @@ def analyze(history,q,now,scope=None,live=True):
             continue
         left=100-used;hours=(reset-now)/3600
         daily=left/(hours/24) if hours>=24 else None
+        if not scope:
+            result[key]=dict(label=label,available=False,reason='Account identity unavailable')
+            continue
         candidates=[]
         for row in history:
             if str(row.get('live'))!='True' or row.get('quality')!='complete':continue
-            if scope and row.get('scope')!=scope:continue
+            if row.get('scope')!=scope:continue
             if q.get('plan') and row.get('plan')!=q.get('plan'):continue
             ts=_timestamp(row);value=_number(row.get(key));row_reset=_number(row.get(key+'_reset'))
             if ts is None or value is None or row_reset is None or ts>now or abs(row_reset-reset)>30:continue

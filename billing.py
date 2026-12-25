@@ -1,6 +1,7 @@
 """Optional manually entered bill periods and like-for-like API-value comparisons."""
 import csv
-from datetime import date,datetime,time,timedelta
+from datetime import date,datetime,time
+from html import escape
 import math
 from pathlib import Path
 
@@ -56,12 +57,14 @@ def compare(calls,row):
 
 def html(result):
     if not result:return ''
-    bill=result['bill'];amount=f'{bill["currency"]} {float(bill["amount"]):,.2f}'
+    bill=result['bill'];currency=escape(str(bill["currency"]))
+    start=escape(str(bill["start"]));end=escape(str(bill["end"]))
+    amount=f'{currency} {float(bill["amount"]):,.2f}'
     if not result['available']:
-        return f'<p class="kpi-sub">Manual bill period {bill["start"]} to {bill["end"]}: {result["reason"]}.</p>'
+        return f'<p class="kpi-sub">Manual bill period {start} to {end}: {escape(str(result["reason"]))}.</p>'
     value=result['api_value'];delta=result['difference']
     fx=(f' at ₹{float(bill["inr_per_usd"]):g}/USD' if bill['currency']=='INR' else '')
-    return (f'<div class="stat">Manual bill period {bill["start"]} to {bill["end"]}: paid {amount}; '
+    return (f'<div class="stat">Manual bill period {start} to {end}: paid {amount}; '
             f'{result["tokens"]:,} retained phone tokens across {result["calls"]:,} priced calls were worth '
-            f'{bill["currency"]} {value:,.2f} at saved API rates{fx} (difference {delta:+,.2f}). Each unit paid covered {value/float(bill["amount"]):,.2f} units of API value. '
+            f'{currency} {value:,.2f} at saved API rates{fx} (difference {delta:+,.2f}). Each unit paid covered {value/float(bill["amount"]):,.2f} units of API value. '
             'This is an API-value comparison, not provider cost or a cash credit.</div>')

@@ -121,6 +121,22 @@ class TelemetryTests(unittest.TestCase):
         self.assertEqual(telemetry.summarize(calls,events,now=now)['matched_performance'],[])
         self.assertFalse(telemetry.summarize(calls,events,now=now,complete=False)['matched_performance_ready'])
 
+    def test_fork_inherited_cumulative_counter_does_not_flag_mismatch(self):
+        rows=[json.loads(line) for line in (ROOT/'fixtures'/'rollout-0.179.jsonl').read_text().splitlines()]
+        for row in rows:
+            if row.get('type')=='event_msg' and row.get('payload',{}).get('type')=='token_count':
+                total=row['payload']['info']['total_token_usage']
+                total['input_tokens']+=100
+                total['total_tokens']+=100
+        with tempfile.TemporaryDirectory() as tmp:
+            target=Path(tmp)/'sessions'/'rollout-0.179.jsonl'
+            target.parent.mkdir(parents=True)
+            target.write_text('\n'.join(json.dumps(r) for r in rows)+'\n')
+            calls,sessions,diag=check_usage.scan(Path(tmp))
+        self.assertEqual((sessions,len(calls),calls[0]['total']),(1,1,11))
+        self.assertFalse(check_usage.incomplete(diag))
+        self.assertNotIn('nonmatching cumulative counters',diag)
+
 
 if __name__=='__main__':
     unittest.main()

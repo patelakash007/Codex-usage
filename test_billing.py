@@ -47,5 +47,12 @@ class BillingTests(unittest.TestCase):
             self.assertEqual(len(rows),1)
             self.assertEqual(float(rows[0]['amount']),25)
 
+    def test_html_escapes_untrusted_bill_fields_and_reason(self):
+        markup=billing.html(dict(available=False,reason='<script>alert(1)</script>',
+                                 bill=dict(start='2026-12-01',end='2026-12-02',amount=20,currency='<b>USD</b>')))
+        self.assertNotIn('<script>',markup)
+        self.assertNotIn('<b>USD</b>',markup)
+        self.assertIn('&lt;script&gt;alert(1)&lt;/script&gt;',markup)
+
 
 if __name__=='__main__':unittest.main()

@@ -271,10 +271,16 @@ def scan(home,activity=None):
                                 if not cid:raise ValueError
                                 info=p['info'];cur=parse_usage(info['total_token_usage'])
                                 if cur==prev:continue
-                                nums=tuple(a-b for a,b in zip(cur,prev));prev=cur
-                                if nums!=parse_usage(info['last_token_usage']):
-                                    diag['nonmatching cumulative counters']+=1
-                                    nums=parse_usage(info['last_token_usage'])
+                                last=parse_usage(info['last_token_usage'])
+                                if (fork_start is not None and prev==(0,)*5 and cur!=last
+                                        and all(a>=b for a,b in zip(cur,last))):
+                                    nums=last
+                                    prev=cur
+                                else:
+                                    nums=tuple(a-b for a,b in zip(cur,prev));prev=cur
+                                    if nums!=last:
+                                        diag['nonmatching cumulative counters']+=1
+                                        nums=last
                                 if not nums[-1] or (cid,cur) in seen:continue
                                 ts=datetime.fromisoformat(x['timestamp'].replace('Z','+00:00')).timestamp()
                                 seen.add((cid,cur));linked=interaction_id(cid,active_turn)
@@ -753,7 +759,7 @@ def render(calls,days,now,n,diag,q,is_live,asof,version,history,rows,alerts,args
         activity_data=telemetry.summarize(calls,[],())
         activity_data['all_calls']=len(calls)
     if forecast_data is None:
-        forecast_data=forecasts.analyze(history,q,now,live=is_live)
+        forecast_data=forecasts.analyze(history,q,now,scope=analytics.get('scope'),live=is_live)
     s=agg(calls)
     priced=[c for c in calls if c['known']]
     ps=agg(priced)
@@ -999,7 +1005,7 @@ def render(calls,days,now,n,diag,q,is_live,asof,version,history,rows,alerts,args
                  for label,count,cost,color in breakdown)
     cache_gauge_html=dashboard.cache_gauge(s['cache_hit_pct'], s['cost'], s['cost_uncached'], s['cache_saved'])
     daily_bars_html=dashboard.daily_bars(sorted(days.items()))
-    cum_chart_html=dashboard.cumulative_value_chart([(d, v['cost']) for d, v in sorted(days.items())], plan_cost=20.0)
+    cum_chart_html=dashboard.cumulative_value_chart([(d, v['cost']) for d, v in sorted(days.items())], plan_cost=args.plan_usd)
     same_mix=insights.same_mix_model_scenarios(calls,RATES,now,long_rates=LONG_RATES,threshold=CONFIG['long_threshold'])
     same_mix_html=fold('Same seven-day token mix at saved model prices',
         table(['Model','Observed calls','Observed API value','Same token mix API value'],
@@ -1043,8 +1049,7 @@ def render(calls,days,now,n,diag,q,is_live,asof,version,history,rows,alerts,args
         ["Meter","Start","End","Points used","USD per point","Price set"],
         [[v["window"],v["start"],v["end"],v["points"],v["usd_per_point"],v["rate_id"][:7]] for v in comparisons[-30:]])
     quota_chart_html=dashboard.quota_timeline_chart(history)
-    advanced=(activity_views.helpers(activity_data)+activity_views.performance(activity_data)+
-              activity_views.tools(activity_data)+allowance_views.basis(allowance_data)+insights.no_cache_reference(priced,ps)+cache_gauge_html+
+    advanced=(allowance_views.basis(allowance_data)+insights.no_cache_reference(priced,ps)+
               model_detail+model_html+same_mix_html+daily_bars_html+cum_chart_html+plan.dashboard(analytics,calls)+daily+recent_checks+
               fold("Readings on this phone",windows_detail)+
               fold('Source coverage and definitions',paragraph('See DATA_SOURCES.md for event fields, timing definitions, fork boundaries, and unavailable metrics.')+
@@ -1097,7 +1102,9 @@ def save_account(data, fresh):
         if records:
             write_csv(name,records)
         elif (ROOT/name).exists():
-            save(ROOT/name,(ROOT/name).read_text().splitlines()[0]+"\n")
+            lines=(ROOT/name).read_text().splitlines()
+            if lines:
+                save(ROOT/name,lines[0]+"\n")
 
 
 def main():

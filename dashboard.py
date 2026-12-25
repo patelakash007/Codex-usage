@@ -84,45 +84,6 @@ def _fmt_tok(n):
     return str(int(n))
 
 
-def hourly_rhythm(hours_counts, unit='events'):
-    """24-hour local activity bar chart + day vs late-night split."""
-    total = sum(hours_counts)
-    if total <= 0:
-        return ''
-    peak_h = max(range(24), key=lambda h: hours_counts[h])
-    peak_v = hours_counts[peak_h]
-    peak_pct = peak_v / total * 100.0
-    day_v = sum(hours_counts[6:22])
-    night_v = total - day_v
-    day_pct = day_v / total * 100.0
-    night_pct = 100.0 - day_pct
-    bars = []
-    for h in range(24):
-        v = hours_counts[h]
-        pct = 0.0 if v == 0 else max(7.0, v / max(1, peak_v) * 100.0)
-        cls = 'hbar-fill hbar-peak' if h == peak_h else ('hbar-fill' if v > 0 else 'hbar-fill hbar-zero')
-        lbl = f'{h:02d}' if h % 3 == 0 else ''
-        bars.append(
-            f'<div class="hbar-col" title="{h:02d}:00–{(h+1)%24:02d}:00 · {v:,} {escape(unit)} ({v/total*100:.1f}%)">'
-            f'<div class="hbar-track"><div class="{cls}" style="height:{pct:.1f}%"></div></div>'
-            f'<div class="hbar-lbl">{lbl}</div></div>'
-        )
-    return (
-        '<div class="viz-box">'
-        '<div class="row-between"><strong>When you use it (24-hour rhythm)</strong>'
-        f'<span class="pill pill-primary">Peak {peak_h:02d}:00 ({peak_pct:.0f}%)</span></div>'
-        f'<div class="kpi-sub">Local clock · {total:,} {escape(unit)} · '
-        f'Daytime (06–21): <strong>{day_pct:.0f}%</strong> · Late night (22–05): <strong>{night_pct:.0f}%</strong></div>'
-        f'<div class="hbar-chart" role="img" aria-label="Hourly activity across 24 hours">{"".join(bars)}</div>'
-        '<div class="split-row">'
-        f'<div class="split-bar"><div class="split-day" style="width:{day_pct:.1f}%"></div>'
-        f'<div class="split-night" style="width:{night_pct:.1f}%"></div></div>'
-        f'<div class="legend"><span><span class="dot" style="background:var(--sun)"></span>Daytime {day_pct:.0f}% ({day_v:,})</span>'
-        f'<span><span class="dot" style="background:var(--lav)"></span>Late night {night_pct:.0f}% ({night_v:,})</span></div>'
-        '</div></div>'
-    )
-
-
 def model_mix_visual(items, total_cost, total_calls):
     """Model-neutral spend share bar + thinking vs visible output ratio bars."""
     priced = sorted((x for x in items if x[1] > 0), key=lambda x: (-x[1], -x[2]))
@@ -289,7 +250,7 @@ def cumulative_value_chart(day_costs, plan_cost=20.0):
     badge = f'{mult:.1f}× ${plan_cost:g} plan' + (f' · broke even {break_day}' if break_day else f' · {mult*100:.0f}% of plan')
     return (
         '<div class="viz-box">'
-        '<div class="row-between"><strong>Cumulative API value vs. $20/mo plan</strong>'
+        f'<div class="row-between"><strong>Cumulative API value vs. ${plan_cost:g}/mo plan</strong>'
         f'<span class="pill pill-mint">{escape(badge)}</span></div>'
         f'<div class="kpi-sub">Total climbed to <strong>${running:,.2f}</strong> across {len(cum)} days on this phone.</div>'
         f'<svg class="neo-svg" viewBox="0 0 {w} {h}" width="100%" role="img" aria-label="Cumulative API value over time">'

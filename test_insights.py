@@ -80,6 +80,19 @@ class InsightTests(unittest.TestCase):
         self.assertEqual(data['short']['reading_count'],3)
         self.assertFalse(forecasts.analyze(history,q,now,scope='account-A',live=False)['short']['available'])
 
+    def test_meter_forecast_requires_scope(self):
+        now=NOW
+        history=[dict(timestamp=datetime.fromtimestamp(now-i*1800,timezone.utc).isoformat(),
+                      live='True',quality='complete',scope='account-A',plan='plus',
+                      short_reset=now+7200,week_reset=now+7*86400,short=10-i*5,week=10-i*5)
+                 for i in (2,1,0)]
+        q=dict(plan='plus',short=10,short_reset=now+7200,week=10,week_reset=now+7*86400)
+        for missing in (None,''):
+            data=forecasts.analyze(history,q,now,scope=missing)
+            self.assertFalse(data['short']['available'])
+            self.assertFalse(data['week']['available'])
+            self.assertEqual(data['short']['reason'],'Account identity unavailable')
+
 
 if __name__=='__main__':
     unittest.main()

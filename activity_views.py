@@ -1,7 +1,6 @@
 """Short HTML and Markdown views for performance, tool, and helper aggregates."""
 from html import escape
 import math
-import telemetry
 from insights import table
 
 

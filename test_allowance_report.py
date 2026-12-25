@@ -91,6 +91,25 @@ class AllowanceReportTests(unittest.TestCase):
         self.assertAlmostEqual(float(rows[1]['full_calls']),200)
         self.assertAlmostEqual(float(rows[0]['tighter_remaining_calls']),40)
 
+    def test_all_view_panels_have_css_rules_and_sections_are_not_duplicated(self):
+        import re
+        import dashboard
+        self.run_report('--no-log','--plan-usd','45')
+        html=(self.root/'report.html').read_text()
+        css=(Path(__file__).resolve().parent/'style.css').read_text()
+        panels=set(re.findall(r'class="view-panel (view-[^"]+)"',html))
+        self.assertIn('view-updates',panels)
+        for panel in panels:
+            view=panel.removeprefix('view-')
+            self.assertIn(f'.view-switch:has(#view-{view}:checked) .{panel}',css)
+        self.assertEqual(html.count('<h3>Reply speed</h3>'),1)
+        self.assertEqual(html.count('<h3>Actions and completion</h3>'),1)
+        self.assertEqual(html.count('<h3>Helper work</h3>'),1)
+        self.assertEqual(html.count('Cache savings impact'),1)
+        chart=dashboard.cumulative_value_chart([('2026-12-01',10),('2026-12-02',20)],plan_cost=45)
+        self.assertIn('$45/mo plan',chart)
+        self.assertIn('$45 PLAN',chart)
+
 
 if __name__=='__main__':
     unittest.main()
