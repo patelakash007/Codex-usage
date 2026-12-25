@@ -1,12 +1,12 @@
-# Codex · Plus · Checked 2026-12-25 22:48:07 local
-- 5h 100% left · reset 2026-12-26 03:48 · Weekly 0% left · reset 2026-12-27 19:53
+# Codex · Plus · Checked 2026-12-25 22:55:01 local
+- 5h 100% left · reset 2026-12-26 03:55 · Weekly 0% left · reset 2026-12-27 19:53
 - Little room left in the weekly allowance.
 - No new phone usage since the previous check.
 - 3,626 AI requests · 95.8% input reused · $119.47 API price (priced events only)
-- At the recent pace, 30 days of logged use would cost about $189.99 at standard usage rates · based on 18.9 days · 7 requests have no reference price
+- At the recent pace, 30 days of logged use would cost about $189.94 at standard usage rates · based on 18.9 days · 7 requests have no reference price
 
 ## Usage by period
-Updated 2026-12-25 22:48:09 local · CLI 0.180.0 · 209 sessions · 3,626 events
+Updated 2026-12-25 22:55:03 local · CLI 0.180.0 · 209 sessions · 3,626 events
 
 * API estimates exclude 7 unpriced events · codex-auto-review, gpt-reserve. All tokens are counted.
 17 fork inherited history skipped at explicit boundary
@@ -111,7 +111,7 @@ Extra quota resets available · 0
 - The weekly allowance rose before the expected reset on 2026-12-12 14:13. This could be an early reset or an adjustment.
 - The weekly allowance rose before the expected reset on 2026-12-16 00:58. This could be an early reset or an adjustment.
 - The weekly allowance rose before the expected reset on 2026-12-20 19:53. This could be an early reset or an adjustment.
-- 713,598,792 lifetime account tokens. Phone totals can overlap.
+- 716,218,062 lifetime account tokens. Phone totals can overlap.
 
 ## Sources on this phone
 
