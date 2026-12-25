@@ -1,5 +1,5 @@
 """Codex usage report. No prompts, account identifiers or chat text in output."""
-import argparse, csv, fcntl, hashlib, io, json, math, os
+import argparse, csv, fcntl, hashlib, io, json, math, os, re
 import sqlite3, statistics, subprocess, tempfile, time
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -30,6 +30,11 @@ LONG_RATES=CONFIG['long_models']
 RATE_ID=hashlib.sha256(json.dumps([RATES,LONG_RATES,CONFIG['long_threshold']],sort_keys=True).encode()).hexdigest()[:12]
 FIELDS=('input_tokens','cached_input_tokens','output_tokens','reasoning_output_tokens','total_tokens')
 SOURCES={'codex-tui':'Terminal','codex_exec':'Scripted CLI','codex_rc_termux':'Termux Remote Control'}
+_SCAN_KEYS=re.compile(
+    rb'"(?:token_count|token_usage_record|turn_context|session_meta|'
+    rb'task_started|task_complete|task_aborted|turn_aborted|'
+    rb'user_message|response_item|item_completed|compacted)"'
+)
 
 def stamp(ts):
     return datetime.fromtimestamp(ts).strftime('%Y-%m-%d %H:%M:%S')
@@ -130,9 +135,7 @@ def scan(home,activity=None):
             try:
                 with f.open('rb') as stream:
                     for line in stream:
-                        if not any(k in line for k in (b'"token_count"',b'"token_usage_record"',b'"turn_context"',b'"session_meta"',
-                                b'"task_started"',b'"task_complete"',b'"task_aborted"',b'"turn_aborted"',
-                                b'"user_message"',b'"response_item"',b'"item_completed"',b'"compacted"')):
+                        if not _SCAN_KEYS.search(line):
                             continue
                         try:
                             x=json.loads(line);p=x['payload'];kind=x['type']
@@ -349,11 +352,31 @@ def scan(home,activity=None):
     return sorted(calls,key=lambda c:c['ts']),len(sessions),diag
 
 def agg(calls):
-    s={k:sum(c[k] for c in calls) for k in ('fresh_in','cache_read','out','thinking','visible','total','cost','cost_uncached','cost_fresh','cost_cache','cost_thinking','cost_visible')}
-    s.update(calls=len(calls),cache_saved=s['cost_uncached']-s['cost'],
-             cache_hit_pct=100*s['cache_read']/max(1,s['fresh_in']+s['cache_read']),
-             thinking_pct=100*s['thinking']/max(1,s['out']),unpriced=sum(not c['known'] for c in calls))
-    return s
+    fresh_in=cache_read=out=thinking=visible=total=0
+    cost=cost_uncached=cost_fresh=cost_cache=cost_thinking=cost_visible=0
+    unpriced=0
+    for c in calls:
+        fresh_in+=c['fresh_in']
+        cache_read+=c['cache_read']
+        out+=c['out']
+        thinking+=c['thinking']
+        visible+=c['visible']
+        total+=c['total']
+        cost+=c['cost']
+        cost_uncached+=c['cost_uncached']
+        cost_fresh+=c['cost_fresh']
+        cost_cache+=c['cost_cache']
+        cost_thinking+=c['cost_thinking']
+        cost_visible+=c['cost_visible']
+        if not c['known']:
+            unpriced+=1
+    return dict(fresh_in=fresh_in,cache_read=cache_read,out=out,thinking=thinking,
+                visible=visible,total=total,cost=cost,cost_uncached=cost_uncached,
+                cost_fresh=cost_fresh,cost_cache=cost_cache,cost_thinking=cost_thinking,
+                cost_visible=cost_visible,calls=len(calls),
+                cache_saved=cost_uncached-cost,
+                cache_hit_pct=100*cache_read/max(1,fresh_in+cache_read),
+                thinking_pct=100*thinking/max(1,out),unpriced=unpriced)
 
 def groups(calls,key):
     buckets=defaultdict(list)
@@ -394,9 +417,10 @@ def append_unique(name,rows,identity):
     if saved:write_csv(name,saved)
 
 def days_for(calls,now):
-    days=groups(calls,lambda c:stamp(c['ts'])[:10])
+    days=groups(calls,lambda c:datetime.fromtimestamp(c['ts']).date().isoformat())
     d=datetime.fromtimestamp(calls[0]['ts']).date()
-    while d<=datetime.fromtimestamp(now).date():
+    end=datetime.fromtimestamp(now).date()
+    while d<=end:
         days.setdefault(d.isoformat(),agg([]));d+=timedelta(days=1)
     return dict(sorted(days.items()))
 
@@ -989,8 +1013,13 @@ def render(calls,days,now,n,diag,q,is_live,asof,version,history,rows,alerts,args
                       bullets(reuse[1:])+cache_gauge_html)
     value_main=allowance_views.value(s,span,args.plan_usd)+bill_html+value_detail
     doc.append(card('Estimated price of logged use',value_main,'value','value_limits'))
-    months=groups(calls,lambda c:stamp(c['ts'])[:7])
-    weeks=groups(calls,lambda c:(datetime.fromtimestamp(c['ts']).date()-timedelta(days=datetime.fromtimestamp(c['ts']).weekday())).isoformat())
+    month_buckets=defaultdict(list);week_buckets=defaultdict(list)
+    for c in calls:
+        d=datetime.fromtimestamp(c['ts']).date()
+        month_buckets[f"{d.year:04d}-{d.month:02d}"].append(c)
+        week_buckets[(d-timedelta(days=d.weekday())).isoformat()].append(c)
+    months={k:agg(v) for k,v in month_buckets.items()}
+    weeks={k:agg(v) for k,v in week_buckets.items()}
     av=statistics.mean(v['cost'] for v in completed) if completed else 0
     stats=(f"Before today · {len(active)} active dates, {len(completed)-len(active)} without calls. "
            f"Daily mean ${av:.2f} · median active day ${statistics.median(active) if active else 0:.2f}. First day may be partial.")

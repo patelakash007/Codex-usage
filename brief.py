@@ -143,22 +143,27 @@ def profiles(calls, events, now, complete):
     clock = datetime.fromtimestamp(now)
     start = clock.replace(hour=0, minute=0, second=0, microsecond=0)
     yesterday = start-timedelta(days=1)
+    start_ts = start.timestamp()
+    yesterday_ts = yesterday.timestamp()
     cutoff = (clock-timedelta(days=1)).timestamp()
+    by_model = defaultdict(list)
+    for c in calls:
+        by_model[c['model']].append(c)
     names = Counter(c['model'] for c in calls if now-604800 < c['ts'] <= now)
     if not names:
         return ''
     panels = []
     for name, n in names.most_common(3):
-        group = [c for c in calls if c['model']==name]
+        group = by_model[name]
         records = linked[name]
         def sample(lo, hi):
             batch = [c for c in group if lo <= c['ts'] <= hi]
             rows = [e for e in records if e.get('completed_ms') is not None and lo <= e['completed_ms']/1000 <= hi]
             return len(batch), typical(batch, rows)
-        a, old = sample(yesterday.timestamp(), cutoff)
-        b, new = sample(start.timestamp(), now)
+        a, old = sample(yesterday_ts, cutoff)
+        b, new = sample(start_ts, now)
         body = f'<p><b>{n:,} calls in seven days</b> · {len(group):,} lifetime</p>'
-        if a and b and complete and calls[0]['ts'] <= yesterday.timestamp():
+        if a and b and complete and calls[0]['ts'] <= yesterday_ts:
             body += f'<p class="take">{story(old,new)}</p><p>Yesterday → today by {clock:%H:%M} · {a} → {b} calls</p>'
         else:
             body += '<p>No daily comparison yet. Showing typical values from retained records.</p>'

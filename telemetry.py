@@ -4,7 +4,7 @@ The scanner passes only timestamps, counts, status enums, and broad action
 categories here. This module never accepts prompt text, command arguments,
 tool results, or raw session/turn identifiers.
 """
-from collections import defaultdict
+from collections import Counter, defaultdict
 from dataclasses import dataclass, asdict
 import math
 import statistics
@@ -114,14 +114,12 @@ def _sum(calls):
     }
 
 
-def matched_performance(turns,calls,calls_by_interaction,calls_by_root,tools,linked_position,now):
+def matched_performance(turns,calls,calls_by_interaction,calls_by_root,tools,linked_position,now,tools_by_root=None):
     """Compare only strata with the same model, context, cache and activity load."""
     day=86400;start_previous=now-14*day;start_current=now-7*day
     grouped={"previous":defaultdict(list),"current":defaultdict(list)}
-    tools_by_root=defaultdict(int)
-    for item in tools:
-        if item.get('root_interaction') is not None:
-            tools_by_root[item['root_interaction']]+=1
+    if tools_by_root is None:
+        tools_by_root=Counter(item['root_interaction'] for item in tools if item.get('root_interaction') is not None)
     for turn in turns:
         if turn['kind']!='turn_complete' or turn['interaction'] is None:continue
         end=turn.get('completed_ms')
@@ -257,7 +255,8 @@ def summarize(calls, records, user_roots=(), now=None, complete=True):
             bucket=buckets[(model,dimension,label)]
             if turn['first_token_ms'] is not None:bucket['ttft'].append(turn['first_token_ms'])
             if turn['duration_ms'] is not None:bucket['duration'].append(turn['duration_ms'])
-    matched=(matched_performance(turns,calls,calls_by_interaction,calls_by_root,tools,linked_position,now)
+    tools_by_root = Counter(r["root_interaction"] for r in tools if r.get("root_interaction") is not None)
+    matched=(matched_performance(turns,calls,calls_by_interaction,calls_by_root,tools,linked_position,now,tools_by_root)
              if now is not None and complete else [])
     performance_breakdowns=[]
     for (model,dimension,label),values in sorted(buckets.items()):
@@ -284,7 +283,7 @@ def summarize(calls, records, user_roots=(), now=None, complete=True):
         main = [c for c in group if not c.get("is_helper")]
         helpers = [c for c in group if c.get("is_helper")]
         request_costs.append(sum(c["cost"] for c in group) if all(c["known"] for c in group) else None)
-        linked_tools += sum(r["root_interaction"] == root for r in tools)
+        linked_tools += tools_by_root[root]
         if not helpers:
             continue
         helper_roots += 1
