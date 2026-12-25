@@ -1,12 +1,12 @@
-# Codex · Plus · Checked 2026-12-25 00:22:07 local
-- 5h 99% left · reset 2026-12-25 03:42 · Weekly 4% left · reset 2026-12-27 19:53
+# Codex · Plus · Checked 2026-12-25 22:48:07 local
+- 5h 100% left · reset 2026-12-26 03:48 · Weekly 0% left · reset 2026-12-27 19:53
 - Little room left in the weekly allowance.
 - No new phone usage since the previous check.
 - 3,626 AI requests · 95.8% input reused · $119.47 API price (priced events only)
-- At the recent pace, 30 days of logged use would cost about $199.89 at standard usage rates · based on 17.9 days · 7 requests have no reference price
+- At the recent pace, 30 days of logged use would cost about $189.99 at standard usage rates · based on 18.9 days · 7 requests have no reference price
 
 ## Usage by period
-Updated 2026-12-25 00:22:09 local · CLI 0.180.0 · 209 sessions · 3,626 events
+Updated 2026-12-25 22:48:09 local · CLI 0.180.0 · 209 sessions · 3,626 events
 
 * API estimates exclude 7 unpriced events · codex-auto-review, gpt-reserve. All tokens are counted.
 17 fork inherited history skipped at explicit boundary
@@ -21,6 +21,7 @@ Updated 2026-12-25 00:22:09 local · CLI 0.180.0 · 209 sessions · 3,626 events
 | Busiest 7 days | 2,213 | 8,198,508 | 228,116,374 | 594,536 | 679,714 | 237,589,132 | 96.5% | $85.65 * |
 
 ## What changed
+- The 5-hour reset time changed. Starting a fresh comparison.
 - Weekly API-value comparison is unavailable because one window contains unpriced calls.
 - Output was 0.68% of priced tokens and 21.2% of estimated value.
 
@@ -66,7 +67,7 @@ Each row projects the whole recorded call count onto one model at its own averag
 
 
 ## Will my usual work fit?
-- Busiest recorded five-hour stretch used 99.18% (16 completed periods).
+- Busiest recorded five-hour stretch used 99.18% (17 completed periods).
 
 The models share your allowance. Past use cannot guarantee how many more tasks will fit.
 
@@ -103,14 +104,14 @@ API value estimates what the priced tokens would cost at reference rates. Your b
 
 ## Account history
 Extra quota resets available · 0
-- Last update from Codex · 2026-12-24 05:30 local. These percentages are approximate and delayed.
-- Five-hour window starting Dec 24 at 04:00 · 15.76% used.
+- Last update from Codex · 2026-12-25 05:30 local. These percentages are approximate and delayed.
+- Five-hour window starting Dec 24 at 22:42 · 0.42% used. Incomplete reading.
 - Week starting Dec 20 at 19:53 · 64.54% used. Incomplete reading.
 - Codex reports gaps in account history. Recent activity can arrive later.
 - The weekly allowance rose before the expected reset on 2026-12-12 14:13. This could be an early reset or an adjustment.
 - The weekly allowance rose before the expected reset on 2026-12-16 00:58. This could be an early reset or an adjustment.
 - The weekly allowance rose before the expected reset on 2026-12-20 19:53. This could be an early reset or an adjustment.
-- 712,374,579 lifetime account tokens. Phone totals can overlap.
+- 713,598,792 lifetime account tokens. Phone totals can overlap.
 
 ## Sources on this phone
 
@@ -151,10 +152,9 @@ Extra quota resets available · 0
 | gpt-reserve · medium | 2 | 73,540 | 11.4% | 3,624 | — |
 
 ## 5 hours · account share by model
-From 2026-12-24 04:00 to 2026-12-24 05:30 local · Through report date
+From 2026-12-24 22:42 to 2026-12-25 03:42 local · Incomplete
 
-- gpt-6-luna · 0.15%
-- gpt-6.3-astra · 15.60%
+- gpt-6-luna · 0.42%
 
 ## Weekly · account share by model
 From 2026-12-20 19:53 to 2026-12-23 05:30 local · Incomplete
